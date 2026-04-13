@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ввод показателей — Модуль оценки параметров спортсменов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            padding-bottom: 3rem;
+        }
+
+        .header {
+            background: var(--card-bg);
+            box-shadow: var(--shadow);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-color), #7c3aed);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .logo-text h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo-text p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .nav {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn:hover {
+            background: var(--bg-color);
+            color: var(--primary-color);
+        }
+
+        .nav-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--bg-color);
+            flex-wrap: wrap;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), #7c3aed);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1.5rem;
+            padding: 0.75rem 0;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .radio-label input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table th {
+            background: var(--bg-color);
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .table td {
+            font-size: 0.9375rem;
+        }
+
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tr:hover td {
+            background: var(--bg-color);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9375rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-color);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+
+        .status-good {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .traffic-light {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .traffic-light-item {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid rgba(0,0,0,0.1);
+        }
+
+        .traffic-light-item.green { background: var(--success-color); }
+        .traffic-light-item.yellow { background: var(--warning-color); }
+        .traffic-light-item.red { background: var(--danger-color); }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .result-card {
+            background: var(--bg-color);
+            padding: 1.25rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        /* Стили для селектов статусов в динамометрии */
+        select.form-input {
+            appearance: none;
+            cursor: pointer;
+        }
+        select.form-input option[value="good"] { color: #065f46; }
+        select.form-input option[value="warning"] { color: #92400e; }
+        select.form-input option[value="danger"] { color: #991b1b; }
+
+        /* Кнопка удаления замера */
+        .btn-remove-measurement {
+            background: transparent;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            font-size: 0.75rem;
+            margin-left: 0.25rem;
+            padding: 0.125rem 0.375rem;
+            border-radius: 4px;
+            transition: all 0.2s;
+            opacity: 0.5;
+        }
+        .btn-remove-measurement:hover {
+            background: #fef2f2;
+            opacity: 1;
+        }
+        .btn-remove-measurement:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+        }
+        .btn-remove-measurement:disabled:hover {
+            background: transparent;
+        }
+
+        .result-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .result-label {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #eff6ff, #f0f9ff);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-box-content {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .main {
+                padding: 1rem;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-text">
+                    <h1>Модуль оценки параметров спортсменов</h1>
+                    <p>РЦСП Челябинской области</p>
+                </div>
+            </div>
+            <nav class="nav">
+                <a href="input.html" class="nav-btn active">Ввод показателей</a>
+                <a href="charts.html" class="nav-btn">Графики</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Карточка данных спортсмена -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Данные спортсмена</div>
+                    <div class="card-subtitle">Заполните основную информацию</div>
+                </div>
+            </div>
+            <form class="form-grid">
+                <div class="form-group full-width">
+                    <label class="form-label">ФИО полностью</label>
+                    <input type="text" class="form-input" placeholder="Иванов Иван Иванович" value="Колесников Александр Петрович">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Дата рождения</label>
+                    <input type="date" class="form-input" value="2005-03-15">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Пол</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="gender" value="M" checked> Мужской
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="gender" value="F"> Женский
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Спортивная группа</label>
+                    <input type="text" class="form-input" placeholder="Например: ГП-1" value="ГП-2">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Дата тестирования</label>
+                    <input type="date" class="form-input" value="2024-03-15">
+                </div>
+            </form>
+        </div>
+
+        <!-- Тест 1: Максимальная сила -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Тест 1: Максимальная сила (Динамометрия)</div>
+                    <div class="card-subtitle">Измерение силы кисти в килограммах</div>
+                </div>
+            </div>
+
+            <div class="table-container" style="overflow-x: auto;" id="dynamometry-table-container">
+                <table class="table" id="dynamometry-table" style="min-width: 700px;">
+                    <thead>
+                        <tr id="dynamometry-header">
+                            <th style="position: sticky; left: 0; background: var(--bg-color); z-index: 10; min-width: 80px;">Рука</th>
+                            <th class="measurement-header" data-index="0">Замер 1 <button type="button" class="btn-remove-measurement" onclick="removeDynamometryMeasurement(0)" title="Удалить замер">✕</button></th>
+                            <th class="measurement-header" data-index="1">Замер 2 <button type="button" class="btn-remove-measurement" onclick="removeDynamometryMeasurement(1)" title="Удалить замер">✕</button></th>
+                            <th class="measurement-header" data-index="2">Замер 3 <button type="button" class="btn-remove-measurement" onclick="removeDynamometryMeasurement(2)" title="Удалить замер">✕</button></th>
+                            <th>Мин</th>
+                            <th>Макс</th>
+                            <th>Среднее</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dynamometry-body">
+                        <tr id="row-left">
+                            <td style="position: sticky; left: 0; background: var(--card-bg); z-index: 10;"><strong>Левая</strong></td>
+                            <td class="measurement-cell" data-index="0"><input type="number" class="form-input dynamometry-input left-hand" style="width: 90px;" value="31" data-index="0"></td>
+                            <td class="measurement-cell" data-index="1"><input type="number" class="form-input dynamometry-input left-hand" style="width: 90px;" value="31.5" data-index="1"></td>
+                            <td class="measurement-cell" data-index="2"><input type="number" class="form-input dynamometry-input left-hand" style="width: 90px;" value="28" data-index="2"></td>
+                            <td><strong class="left-min">28.0</strong></td>
+                            <td><strong class="left-max">31.5</strong></td>
+                            <td><strong class="left-avg">30.2</strong></td>
+                            <td>
+                                <select class="form-input left-status" style="width: 130px;">
+                                    <option value="good" selected>✓ Норма</option>
+                                    <option value="warning">⚠ Средне</option>
+                                    <option value="danger">✗ Внимание</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr id="row-right">
+                            <td style="position: sticky; left: 0; background: var(--card-bg); z-index: 10;"><strong>Правая</strong></td>
+                            <td class="measurement-cell" data-index="0"><input type="number" class="form-input dynamometry-input right-hand" style="width: 90px;" value="30.5" data-index="0"></td>
+                            <td class="measurement-cell" data-index="1"><input type="number" class="form-input dynamometry-input right-hand" style="width: 90px;" value="30.5" data-index="1"></td>
+                            <td class="measurement-cell" data-index="2"><input type="number" class="form-input dynamometry-input right-hand" style="width: 90px;" value="29" data-index="2"></td>
+                            <td><strong class="right-min">29.0</strong></td>
+                            <td><strong class="right-max">30.5</strong></td>
+                            <td><strong class="right-avg">30.0</strong></td>
+                            <td>
+                                <select class="form-input right-status" style="width: 130px;">
+                                    <option value="good" selected>✓ Норма</option>
+                                    <option value="warning">⚠ Средне</option>
+                                    <option value="danger">✗ Внимание</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr id="dynamometry-footer" style="background: linear-gradient(135deg, #eff6ff, #f0f9ff);">
+                            <td id="overall-label" colspan="3" style="text-align: right;"><strong>Общие показатели:</strong></td>
+                            <td><strong class="overall-min">28.0</strong></td>
+                            <td><strong class="overall-max">31.5</strong></td>
+                            <td><strong class="overall-avg">30.1</strong></td>
+                            <td>
+                                <select class="form-input overall-status" style="width: 130px;">
+                                    <option value="good" selected>✓ Отлично</option>
+                                    <option value="warning">⚠ Средне</option>
+                                    <option value="danger">✗ Внимание</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div style="margin-top: 1rem; display: flex; gap: 0.5rem; align-items: center;">
+                <button type="button" class="btn btn-secondary" onclick="addDynamometryMeasurement()">+1 Замер</button>
+                <span id="measurement-count-info" style="font-size: 0.875rem; color: var(--text-secondary);">Замеров: 3 (минимум 3)</span>
+            </div>
+
+            <div class="info-box">
+                <div class="info-box-title">ℹ️ Методика проведения</div>
+                <div class="info-box-content">
+                    Спортсмен выполняет три максимальных усилия каждой рукой с интервалом 30 секунд.
+                    Регистрируется лучший результат и среднее значение. Асимметрия между руками не должна превышать 15%.
+                </div>
+            </div>
+        </div>
+
+        <!-- Тест 2: Способность дифференцировать движения по усилиям -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Тест 2: Способность дифференцировать движения по усилиям</div>
+                    <div class="card-subtitle">Воспроизведение заданных усилий (кг) левой и правой рукой</div>
+                </div>
+            </div>
+
+            <!-- Левая рука -->
+            <h4 style="margin-bottom: 0.75rem; color: var(--text-primary);">Левая рука</h4>
+            <div class="table-container diff-table-container" id="diff-left-container" style="overflow-x: auto; margin-top: 0.5rem;">
+                <table class="table" id="diff-left-table" style="min-width: 600px;">
+                    <thead>
+                        <tr id="diff-left-header">
+                            <th></th>
+                            <th class="diff-left-measurement" data-index="0">Замер 1 <button type="button" class="btn-remove-measurement" onclick="removeDiffLeftMeasurement(0)" title="Удалить замер">✕</button></th>
+                            <th class="diff-left-measurement" data-index="1">Замер 2 <button type="button" class="btn-remove-measurement" onclick="removeDiffLeftMeasurement(1)" title="Удалить замер">✕</button></th>
+                            <th class="diff-left-measurement" data-index="2">Замер 3 <button type="button" class="btn-remove-measurement" onclick="removeDiffLeftMeasurement(2)" title="Удалить замер">✕</button></th>
+                            <th>Средняя ошибка</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="diff-left-row" id="diff-left-target-row">
+                            <td><strong>Цель</strong></td>
+                            <td class="diff-left-measurement-cell" data-index="0"><input type="number" class="form-input diff-left-target" style="width: 90px;" value="14" step="0.1" data-index="0"></td>
+                            <td class="diff-left-measurement-cell" data-index="1"><input type="number" class="form-input diff-left-target" style="width: 90px;" value="15" step="0.1" data-index="1"></td>
+                            <td class="diff-left-measurement-cell" data-index="2"><input type="number" class="form-input diff-left-target" style="width: 90px;" value="20" step="0.1" data-index="2"></td>
+                            <td><strong class="diff-left-error">22.4%</strong></td>
+                            <td rowspan="2" style="vertical-align: middle;">
+                                <select class="form-input diff-left-status" style="width: 130px;">
+                                    <option value="good">✓ Норма</option>
+                                    <option value="warning" selected>⚠ Средне</option>
+                                    <option value="danger">✗ Внимание</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr class="diff-left-row" id="diff-left-actual-row">
+                            <td><strong>Факт</strong></td>
+                            <td class="diff-left-measurement-cell" data-index="0"><input type="number" class="form-input diff-left-actual" style="width: 90px;" value="12" step="0.1" data-index="0"></td>
+                            <td class="diff-left-measurement-cell" data-index="1"><input type="number" class="form-input diff-left-actual" style="width: 90px;" value="18" step="0.1" data-index="1"></td>
+                            <td class="diff-left-measurement-cell" data-index="2"><input type="number" class="form-input diff-left-actual" style="width: 90px;" value="22" step="0.1" data-index="2"></td>
+                            <td><strong class="diff-left-error">22.4%</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 0.5rem; margin-bottom: 1.5rem; display: flex; gap: 0.5rem; align-items: center;">
+                <button type="button" class="btn btn-secondary" onclick="addDiffLeftMeasurement()">+1 Замер</button>
+                <span id="diff-left-count-info" style="font-size: 0.875rem; color: var(--text-secondary);">Замеров: 3 (минимум 3)</span>
+            </div>
+
+            <!-- Правая рука -->
+            <h4 style="margin-bottom: 0.75rem; color: var(--text-primary);">Правая рука</h4>
+            <div class="table-container diff-table-container" id="diff-right-container" style="overflow-x: auto; margin-top: 0.5rem;">
+                <table class="table" id="diff-right-table" style="min-width: 600px;">
+                    <thead>
+                        <tr id="diff-right-header">
+                            <th></th>
+                            <th class="diff-right-measurement" data-index="0">Замер 1 <button type="button" class="btn-remove-measurement" onclick="removeDiffRightMeasurement(0)" title="Удалить замер">✕</button></th>
+                            <th class="diff-right-measurement" data-index="1">Замер 2 <button type="button" class="btn-remove-measurement" onclick="removeDiffRightMeasurement(1)" title="Удалить замер">✕</button></th>
+                            <th class="diff-right-measurement" data-index="2">Замер 3 <button type="button" class="btn-remove-measurement" onclick="removeDiffRightMeasurement(2)" title="Удалить замер">✕</button></th>
+                            <th>Средняя ошибка</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="diff-right-row" id="diff-right-target-row">
+                            <td><strong>Цель</strong></td>
+                            <td class="diff-right-measurement-cell" data-index="0"><input type="number" class="form-input diff-right-target" style="width: 90px;" value="14" step="0.1" data-index="0"></td>
+                            <td class="diff-right-measurement-cell" data-index="1"><input type="number" class="form-input diff-right-target" style="width: 90px;" value="15" step="0.1" data-index="1"></td>
+                            <td class="diff-right-measurement-cell" data-index="2"><input type="number" class="form-input diff-right-target" style="width: 90px;" value="20" step="0.1" data-index="2"></td>
+                            <td><strong class="diff-right-error">7.8%</strong></td>
+                            <td rowspan="2" style="vertical-align: middle;">
+                                <select class="form-input diff-right-status" style="width: 130px;">
+                                    <option value="good" selected>✓ Норма</option>
+                                    <option value="warning">⚠ Средне</option>
+                                    <option value="danger">✗ Внимание</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr class="diff-right-row" id="diff-right-actual-row">
+                            <td><strong>Факт</strong></td>
+                            <td class="diff-right-measurement-cell" data-index="0"><input type="number" class="form-input diff-right-actual" style="width: 90px;" value="13" step="0.1" data-index="0"></td>
+                            <td class="diff-right-measurement-cell" data-index="1"><input type="number" class="form-input diff-right-actual" style="width: 90px;" value="16" step="0.1" data-index="1"></td>
+                            <td class="diff-right-measurement-cell" data-index="2"><input type="number" class="form-input diff-right-actual" style="width: 90px;" value="19" step="0.1" data-index="2"></td>
+                            <td><strong class="diff-right-error">7.8%</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem; align-items: center;">
+                <button type="button" class="btn btn-secondary" onclick="addDiffRightMeasurement()">+1 Замер</button>
+                <span id="diff-right-count-info" style="font-size: 0.875rem; color: var(--text-secondary);">Замеров: 3 (минимум 3)</span>
+            </div>
+
+            <div class="results-grid" style="margin-top: 1.5rem;">
+                <div class="result-card">
+                    <div class="result-value" id="diff-overall-error">15.1%</div>
+                    <div class="result-label">Общая средняя ошибка</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Тест 3: Скоростно-силовые -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Тест 3: Скоростно-силовые качества</div>
+                    <div class="card-subtitle">Выпрыгивания (в сантиметрах)</div>
+                </div>
+            </div>
+
+            <!-- Таблица 1: Выпрыгивания -->
+            <div class="table-container" id="jumps-container" style="overflow-x: auto;">
+                <table class="table" id="jumps-table" style="min-width: 800px;">
+                    <thead>
+                        <tr id="jumps-header">
+                            <th>Тип выпрыгивания</th>
+                            <th class="jump-measurement" data-index="0">1 <button type="button" class="btn-remove-measurement" onclick="removeJumpMeasurement(0)" title="Удалить замер">✕</button></th>
+                            <th class="jump-measurement" data-index="1">2 <button type="button" class="btn-remove-measurement" onclick="removeJumpMeasurement(1)" title="Удалить замер">✕</button></th>
+                            <th class="jump-measurement" data-index="2">3 <button type="button" class="btn-remove-measurement" onclick="removeJumpMeasurement(2)" title="Удалить замер">✕</button></th>
+                            <th class="jump-measurement" data-index="3">4 <button type="button" class="btn-remove-measurement" onclick="removeJumpMeasurement(3)" title="Удалить замер">✕</button></th>
+                            <th class="jump-measurement" data-index="4">5 <button type="button" class="btn-remove-measurement" onclick="removeJumpMeasurement(4)" title="Удалить замер">✕</button></th>
+                            <th>Мин</th>
+                            <th>Макс</th>
+                            <th>Среднее</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr id="jumps-run-row">
+                            <td><strong>С руками (с/р)</strong></td>
+                            <td class="jump-measurement-cell" data-index="0"><input type="number" class="form-input jump-with-run" style="width: 90px;" value="33" data-index="0"></td>
+                            <td class="jump-measurement-cell" data-index="1"><input type="number" class="form-input jump-with-run" style="width: 90px;" value="35" data-index="1"></td>
+                            <td class="jump-measurement-cell" data-index="2"><input type="number" class="form-input jump-with-run" style="width: 90px;" value="33" data-index="2"></td>
+                            <td class="jump-measurement-cell" data-index="3"><input type="number" class="form-input jump-with-run" style="width: 90px;" value="31" data-index="3"></td>
+                            <td class="jump-measurement-cell" data-index="4"><input type="number" class="form-input jump-with-run" style="width: 90px;" value="33" data-index="4"></td>
+                            <td><strong class="run-min">31</strong></td>
+                            <td><strong class="run-max">35</strong></td>
+                            <td><strong class="run-avg">33.0</strong></td>
+                            <td>
+                                <select class="form-input run-status" style="width: 130px;">
+                                    <option value="good" selected>✓ Норма</option>
+                                    <option value="warning">⚠ Средне</option>
+                                    <option value="danger">✗ Внимание</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr id="jumps-norun-row">
+                            <td><strong>Без рук (б/р)</strong></td>
+                            <td class="jump-measurement-cell" data-index="0"><input type="number" class="form-input jump-without-run" style="width: 90px;" value="24" data-index="0"></td>
+                            <td class="jump-measurement-cell" data-index="1"><input type="number" class="form-input jump-without-run" style="width: 90px;" value="27" data-index="1"></td>
+                            <td class="jump-measurement-cell" data-index="2"><input type="number" class="form-input jump-without-run" style="width: 90px;" value="30" data-index="2"></td>
+                            <td class="jump-measurement-cell" data-index="3"><input type="number" class="form-input jump-without-run" style="width: 90px;" value="26" data-index="3"></td>
+                            <td class="jump-measurement-cell" data-index="4"><input type="number" class="form-input jump-without-run" style="width: 90px;" value="27" data-index="4"></td>
+                            <td><strong class="norun-min">24</strong></td>
+                            <td><strong class="norun-max">30</strong></td>
+                            <td><strong class="norun-avg">26.8</strong></td>
+                            <td>
+                                <select class="form-input norun-status" style="width: 130px;">
+                                    <option value="good" selected>✓ Норма</option>
+                                    <option value="warning">⚠ Средне</option>
+                                    <option value="danger">✗ Внимание</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr id="jumps-static-row">
+                            <td><strong>Из статики</strong></td>
+                            <td class="jump-measurement-cell" data-index="0"><input type="number" class="form-input jump-static" style="width: 90px;" value="19" data-index="0"></td>
+                            <td class="jump-measurement-cell" data-index="1"><input type="number" class="form-input jump-static" style="width: 90px;" value="20" data-index="1"></td>
+                            <td class="jump-measurement-cell" data-index="2"><input type="number" class="form-input jump-static" style="width: 90px;" value="20" data-index="2"></td>
+                            <td class="jump-measurement-cell" data-index="3"><input type="number" class="form-input jump-static" style="width: 90px;" value="22" data-index="3"></td>
+                            <td class="jump-measurement-cell" data-index="4"><input type="number" class="form-input jump-static" style="width: 90px;" value="23" data-index="4"></td>
+                            <td><strong class="static-min">19</strong></td>
+                            <td><strong class="static-max">23</strong></td>
+                            <td><strong class="static-avg">20.8</strong></td>
+                            <td>
+                                <select class="form-input static-status" style="width: 130px;">
+                                    <option value="good" selected>✓ Норма</option>
+                                    <option value="warning">⚠ Средне</option>
+                                    <option value="danger">✗ Внимание</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem; align-items: center;">
+                <button type="button" class="btn btn-secondary" onclick="addJumpMeasurement()" id="add-jump-btn">+1 Замер</button>
+                <span id="jump-count-info" style="font-size: 0.875rem; color: var(--text-secondary);">Замеров: 5 (минимум 3, максимум 7)</span>
+            </div>
+
+            <!-- Индексы -->
+            <div class="results-grid" style="margin-top: 1.5rem;">
+                <div class="result-card">
+                    <div class="result-value" id="coord-index-value">—</div>
+                    <div class="result-label">Индекс координации</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-value" id="elasticity-index-value">—</div>
+                    <div class="result-label">Индекс упругости</div>
+                </div>
+            </div>
+
+            <!-- Таблица 2: Дифференцирование движений -->
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem; color: var(--text-primary);">Дифференцирование движений</h4>
+            <div class="table-container" style="margin-top: 0.5rem; overflow-x: auto;">
+                <table class="table diff-movement-table" style="min-width: 700px;">
+                    <thead>
+                        <tr class="diff-movement-header">
+                            <th></th>
+                            <th class="diff-movement-cell" data-index="0">Замер 1 <button type="button" class="btn-remove-measurement" onclick="removeDiffMovementMeasurement(0)" title="Удалить замер">✕</button></th>
+                            <th class="diff-movement-cell" data-index="1">Замер 2 <button type="button" class="btn-remove-measurement" onclick="removeDiffMovementMeasurement(1)" title="Удалить замер">✕</button></th>
+                            <th class="diff-movement-cell" data-index="2">Замер 3 <button type="button" class="btn-remove-measurement" onclick="removeDiffMovementMeasurement(2)" title="Удалить замер">✕</button></th>
+                            <th class="diff-movement-cell" data-index="3">Замер 4 <button type="button" class="btn-remove-measurement" onclick="removeDiffMovementMeasurement(3)" title="Удалить замер">✕</button></th>
+                            <th class="diff-movement-cell" data-index="4">Замер 5 <button type="button" class="btn-remove-measurement" onclick="removeDiffMovementMeasurement(4)" title="Удалить замер">✕</button></th>
+                            <th>Средняя ошибка</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="diff-movement-row" id="diff-mov-target-row">
+                            <td><strong>Цель</strong></td>
+                            <td class="diff-movement-cell" data-index="0"><input type="number" class="form-input diff-target" style="width: 90px;" value="10" data-index="0"></td>
+                            <td class="diff-movement-cell" data-index="1"><input type="number" class="form-input diff-target" style="width: 90px;" value="20" data-index="1"></td>
+                            <td class="diff-movement-cell" data-index="2"><input type="number" class="form-input diff-target" style="width: 90px;" value="30" data-index="2"></td>
+                            <td class="diff-movement-cell" data-index="3"><input type="number" class="form-input diff-target" style="width: 90px;" value="40" data-index="3"></td>
+                            <td class="diff-movement-cell" data-index="4"><input type="number" class="form-input diff-target" style="width: 90px;" value="30" data-index="4"></td>
+                            <td rowspan="2" style="vertical-align: middle; text-align: center;"><strong>Ошибка: <span class="diff-error" style="color: var(--primary-color);">32.0%</span></strong></td>
+                            <td rowspan="2" style="vertical-align: middle;">
+                                <select class="form-input diff-movement-status" style="width: 130px;">
+                                    <option value="good" selected>✓ Норма</option>
+                                    <option value="warning">⚠ Средне</option>
+                                    <option value="danger">✗ Внимание</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr class="diff-movement-row" id="diff-mov-actual-row">
+                            <td><strong>Факт</strong></td>
+                            <td class="diff-movement-cell" data-index="0"><input type="number" class="form-input diff-actual" style="width: 90px;" value="16" data-index="0"></td>
+                            <td class="diff-movement-cell" data-index="1"><input type="number" class="form-input diff-actual" style="width: 90px;" value="18" data-index="1"></td>
+                            <td class="diff-movement-cell" data-index="2"><input type="number" class="form-input diff-actual" style="width: 90px;" value="26" data-index="2"></td>
+                            <td class="diff-movement-cell" data-index="3"><input type="number" class="form-input diff-actual" style="width: 90px;" value="33" data-index="3"></td>
+                            <td class="diff-movement-cell" data-index="4"><input type="number" class="form-input diff-actual" style="width: 90px;" value="29" data-index="4"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem; align-items: center;">
+                <button type="button" class="btn btn-secondary" onclick="addDiffTargetField()" id="add-diff-target-btn">+1 Замер</button>
+                <span id="diff-movement-count-info" style="font-size: 0.875rem; color: var(--text-secondary);">Замеров: 5 (максимум 7)</span>
+            </div>
+
+            <div class="results-grid" style="margin-top: 1.5rem;">
+                <div class="result-card">
+                    <div class="result-value">33.0</div>
+                    <div class="result-label">Среднее с/р (см)</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-value">26.8</div>
+                    <div class="result-label">Среднее б/р (см)</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-value">20.8</div>
+                    <div class="result-label">Среднее из статики (см)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Справка -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Комментарий к тестированию</div>
+                    <div class="card-subtitle">Необязательное поле</div>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <textarea class="form-input" rows="3" placeholder="Введите комментарий...">Тестирование проведено в утренние часы. Спортсмен в хорошей форме.</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Кнопки действий -->
+        <div class="card">
+            <div class="btn-group" style="justify-content: center;">
+                <button class="btn btn-success"> Сохранить данные</button>
+                <button class="btn btn-primary"> Экспорт CSV</button>
+                <button class="btn btn-warning"> Печать</button>
+                <button class="btn btn-secondary"> Очистить форму</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==================== ТЕСТ 2: Дифференцировка ====================
+
+        // Добавление замера левой руки (Тест 2)
+        function addDiffLeftMeasurement() {
+            const headerRow = document.getElementById('diff-left-header');
+            const targetRow = document.getElementById('diff-left-target-row');
+            const actualRow = document.getElementById('diff-left-actual-row');
+
+            const currentCount = headerRow.querySelectorAll('.diff-left-measurement').length;
+            const newIndex = currentCount;
+
+            // Заголовок
+            const newTh = document.createElement('th');
+            newTh.className = 'diff-left-measurement';
+            newTh.setAttribute('data-index', newIndex);
+            newTh.innerHTML = `Замер ${newIndex + 1} <button type="button" class="btn-remove-measurement" onclick="removeDiffLeftMeasurement(${newIndex})" title="Удалить замер">✕</button>`;
+            const statsTh = headerRow.querySelector('th:nth-last-child(2)');
+            headerRow.insertBefore(newTh, statsTh);
+
+            // Цель
+            const targetTd = document.createElement('td');
+            targetTd.className = 'diff-left-measurement-cell';
+            targetTd.setAttribute('data-index', newIndex);
+            targetTd.innerHTML = `<input type="number" class="form-input diff-left-target" style="width: 90px;" value="" step="0.1" data-index="${newIndex}">`;
+            targetRow.insertBefore(targetTd, targetRow.querySelector('td:nth-last-child(2)'));
+
+            // Факт
+            const actualTd = document.createElement('td');
+            actualTd.className = 'diff-left-measurement-cell';
+            actualTd.setAttribute('data-index', newIndex);
+            actualTd.innerHTML = `<input type="number" class="form-input diff-left-actual" style="width: 90px;" value="" step="0.1" data-index="${newIndex}">`;
+            actualRow.insertBefore(actualTd, actualRow.querySelector('td:nth-last-child(1)'));
+
+            // Обработчики
+            targetTd.querySelector('input').addEventListener('input', calculateDiffLeftError);
+            actualTd.querySelector('input').addEventListener('input', calculateDiffLeftError);
+
+            updateDiffLeftButtons();
+            updateDiffLeftCount();
+            calculateDiffLeftError();
+
+            // Прокрутка
+            setTimeout(() => {
+                document.getElementById('diff-left-container').scrollLeft = document.getElementById('diff-left-container').scrollWidth;
+            }, 100);
+        }
+
+        // Удаление замера левой руки (Тест 2)
+        function removeDiffLeftMeasurement(index) {
+            const headerRow = document.getElementById('diff-left-header');
+            const targetRow = document.getElementById('diff-left-target-row');
+            const actualRow = document.getElementById('diff-left-actual-row');
+
+            const currentCount = headerRow.querySelectorAll('.diff-left-measurement').length;
+            if (currentCount <= 3) {
+                alert('Нельзя удалить замер: должно остаться минимум 3 замера.');
+                return;
+            }
+
+            headerRow.querySelector(`th.diff-left-measurement[data-index="${index}"]`)?.remove();
+            targetRow.querySelector(`td.diff-left-measurement-cell[data-index="${index}"]`)?.remove();
+            actualRow.querySelector(`td.diff-left-measurement-cell[data-index="${index}"]`)?.remove();
+
+            renumberDiffLeft();
+            updateDiffLeftButtons();
+            updateDiffLeftCount();
+            calculateDiffLeftError();
+        }
+
+        // Перенумерация левой руки
+        function renumberDiffLeft() {
+            const headerRow = document.getElementById('diff-left-header');
+            const targetRow = document.getElementById('diff-left-target-row');
+            const actualRow = document.getElementById('diff-left-actual-row');
+
+            headerRow.querySelectorAll('.diff-left-measurement').forEach((th, i) => {
+                th.setAttribute('data-index', i);
+                th.childNodes[0].textContent = `Замер ${i + 1} `;
+                const btn = th.querySelector('.btn-remove-measurement');
+                if (btn) btn.setAttribute('onclick', `removeDiffLeftMeasurement(${i})`);
+            });
+
+            targetRow.querySelectorAll('.diff-left-measurement-cell').forEach((td, i) => {
+                td.setAttribute('data-index', i);
+                const input = td.querySelector('input');
+                if (input) input.setAttribute('data-index', i);
+            });
+
+            actualRow.querySelectorAll('.diff-left-measurement-cell').forEach((td, i) => {
+                td.setAttribute('data-index', i);
+                const input = td.querySelector('input');
+                if (input) input.setAttribute('data-index', i);
+            });
+        }
+
+        // Обновление кнопок удаления левой руки
+        function updateDiffLeftButtons() {
+            const headerRow = document.getElementById('diff-left-header');
+            const buttons = headerRow.querySelectorAll('.btn-remove-measurement');
+            const count = headerRow.querySelectorAll('.diff-left-measurement').length;
+            buttons.forEach(btn => { btn.disabled = count <= 3; });
+        }
+
+        // Обновление счётчика левой руки
+        function updateDiffLeftCount() {
+            const count = document.getElementById('diff-left-header').querySelectorAll('.diff-left-measurement').length;
+            document.getElementById('diff-left-count-info').textContent = `Замеров: ${count} (минимум 3)`;
+        }
+
+        // Добавление замера правой руки (Тест 2)
+        function addDiffRightMeasurement() {
+            const headerRow = document.getElementById('diff-right-header');
+            const targetRow = document.getElementById('diff-right-target-row');
+            const actualRow = document.getElementById('diff-right-actual-row');
+
+            const currentCount = headerRow.querySelectorAll('.diff-right-measurement').length;
+            const newIndex = currentCount;
+
+            // Заголовок
+            const newTh = document.createElement('th');
+            newTh.className = 'diff-right-measurement';
+            newTh.setAttribute('data-index', newIndex);
+            newTh.innerHTML = `Замер ${newIndex + 1} <button type="button" class="btn-remove-measurement" onclick="removeDiffRightMeasurement(${newIndex})" title="Удалить замер">✕</button>`;
+            const statsTh = headerRow.querySelector('th:nth-last-child(2)');
+            headerRow.insertBefore(newTh, statsTh);
+
+            // Цель
+            const targetTd = document.createElement('td');
+            targetTd.className = 'diff-right-measurement-cell';
+            targetTd.setAttribute('data-index', newIndex);
+            targetTd.innerHTML = `<input type="number" class="form-input diff-right-target" style="width: 90px;" value="" step="0.1" data-index="${newIndex}">`;
+            targetRow.insertBefore(targetTd, targetRow.querySelector('td:nth-last-child(2)'));
+
+            // Факт
+            const actualTd = document.createElement('td');
+            actualTd.className = 'diff-right-measurement-cell';
+            actualTd.setAttribute('data-index', newIndex);
+            actualTd.innerHTML = `<input type="number" class="form-input diff-right-actual" style="width: 90px;" value="" step="0.1" data-index="${newIndex}">`;
+            actualRow.insertBefore(actualTd, actualRow.querySelector('td:nth-last-child(1)'));
+
+            // Обработчики
+            targetTd.querySelector('input').addEventListener('input', calculateDiffRightError);
+            actualTd.querySelector('input').addEventListener('input', calculateDiffRightError);
+
+            updateDiffRightButtons();
+            updateDiffRightCount();
+            calculateDiffRightError();
+
+            // Прокрутка
+            setTimeout(() => {
+                document.getElementById('diff-right-container').scrollLeft = document.getElementById('diff-right-container').scrollWidth;
+            }, 100);
+        }
+
+        // Удаление замера правой руки (Тест 2)
+        function removeDiffRightMeasurement(index) {
+            const headerRow = document.getElementById('diff-right-header');
+            const targetRow = document.getElementById('diff-right-target-row');
+            const actualRow = document.getElementById('diff-right-actual-row');
+
+            const currentCount = headerRow.querySelectorAll('.diff-right-measurement').length;
+            if (currentCount <= 3) {
+                alert('Нельзя удалить замер: должно остаться минимум 3 замера.');
+                return;
+            }
+
+            headerRow.querySelector(`th.diff-right-measurement[data-index="${index}"]`)?.remove();
+            targetRow.querySelector(`td.diff-right-measurement-cell[data-index="${index}"]`)?.remove();
+            actualRow.querySelector(`td.diff-right-measurement-cell[data-index="${index}"]`)?.remove();
+
+            renumberDiffRight();
+            updateDiffRightButtons();
+            updateDiffRightCount();
+            calculateDiffRightError();
+        }
+
+        // Перенумерация правой руки
+        function renumberDiffRight() {
+            const headerRow = document.getElementById('diff-right-header');
+            const targetRow = document.getElementById('diff-right-target-row');
+            const actualRow = document.getElementById('diff-right-actual-row');
+
+            headerRow.querySelectorAll('.diff-right-measurement').forEach((th, i) => {
+                th.setAttribute('data-index', i);
+                th.childNodes[0].textContent = `Замер ${i + 1} `;
+                const btn = th.querySelector('.btn-remove-measurement');
+                if (btn) btn.setAttribute('onclick', `removeDiffRightMeasurement(${i})`);
+            });
+
+            targetRow.querySelectorAll('.diff-right-measurement-cell').forEach((td, i) => {
+                td.setAttribute('data-index', i);
+                const input = td.querySelector('input');
+                if (input) input.setAttribute('data-index', i);
+            });
+
+            actualRow.querySelectorAll('.diff-right-measurement-cell').forEach((td, i) => {
+                td.setAttribute('data-index', i);
+                const input = td.querySelector('input');
+                if (input) input.setAttribute('data-index', i);
+            });
+        }
+
+        // Обновление кнопок удаления правой руки
+        function updateDiffRightButtons() {
+            const headerRow = document.getElementById('diff-right-header');
+            const buttons = headerRow.querySelectorAll('.btn-remove-measurement');
+            const count = headerRow.querySelectorAll('.diff-right-measurement').length;
+            buttons.forEach(btn => { btn.disabled = count <= 3; });
+        }
+
+        // Обновление счётчика правой руки
+        function updateDiffRightCount() {
+            const count = document.getElementById('diff-right-header').querySelectorAll('.diff-right-measurement').length;
+            document.getElementById('diff-right-count-info').textContent = `Замеров: ${count} (минимум 3)`;
+        }
+
+        // Расчёт ошибки левой руки (Тест 2)
+        function calculateDiffLeftError() {
+            const targets = document.querySelectorAll('.diff-left-target');
+            const actuals = document.querySelectorAll('.diff-left-actual');
+
+            let totalError = 0;
+            let count = 0;
+
+            targets.forEach((target, index) => {
+                const actual = actuals[index];
+                if (actual && target.value && actual.value) {
+                    const targetVal = parseFloat(target.value);
+                    const actualVal = parseFloat(actual.value);
+                    if (targetVal !== 0) {
+                        const error = Math.abs(actualVal - targetVal) / targetVal * 100;
+                        totalError += error;
+                        count++;
+                    }
+                }
+            });
+
+            const avgError = count > 0 ? (totalError / count).toFixed(1) : '—';
+            document.querySelectorAll('.diff-left-error').forEach(el => {
+                el.textContent = avgError + (avgError !== '—' ? '%' : '');
+            });
+            calculateDiffOverallError();
+        }
+
+        // Расчёт ошибки правой руки (Тест 2)
+        function calculateDiffRightError() {
+            const targets = document.querySelectorAll('.diff-right-target');
+            const actuals = document.querySelectorAll('.diff-right-actual');
+
+            let totalError = 0;
+            let count = 0;
+
+            targets.forEach((target, index) => {
+                const actual = actuals[index];
+                if (actual && target.value && actual.value) {
+                    const targetVal = parseFloat(target.value);
+                    const actualVal = parseFloat(actual.value);
+                    if (targetVal !== 0) {
+                        const error = Math.abs(actualVal - targetVal) / targetVal * 100;
+                        totalError += error;
+                        count++;
+                    }
+                }
+            });
+
+            const avgError = count > 0 ? (totalError / count).toFixed(1) : '—';
+            document.querySelectorAll('.diff-right-error').forEach(el => {
+                el.textContent = avgError + (avgError !== '—' ? '%' : '');
+            });
+            calculateDiffOverallError();
+        }
+
+        // Общая средняя ошибка (Тест 2)
+        function calculateDiffOverallError() {
+            const leftText = document.querySelector('.diff-left-error')?.textContent || '—';
+            const rightText = document.querySelector('.diff-right-error')?.textContent || '—';
+
+            const leftError = parseFloat(leftText) || 0;
+            const rightError = parseFloat(rightText) || 0;
+
+            const hasLeft = leftText !== '—';
+            const hasRight = rightText !== '—';
+
+            if (hasLeft && hasRight) {
+                document.getElementById('diff-overall-error').textContent = ((leftError + rightError) / 2).toFixed(1) + '%';
+            } else if (hasLeft) {
+                document.getElementById('diff-overall-error').textContent = leftText;
+            } else if (hasRight) {
+                document.getElementById('diff-overall-error').textContent = rightText;
+            } else {
+                document.getElementById('diff-overall-error').textContent = '—';
+            }
+        }
+
+        // ==================== ТЕСТ 3: Выпрыгивания (столбцы) ====================
+
+        // Добавление замера выпрыгиваний (Тест 3)
+        function addJumpMeasurement() {
+            const headerRow = document.getElementById('jumps-header');
+            const runRow = document.getElementById('jumps-run-row');
+            const norunRow = document.getElementById('jumps-norun-row');
+            const staticRow = document.getElementById('jumps-static-row');
+
+            const currentCount = headerRow.querySelectorAll('.jump-measurement').length;
+            if (currentCount >= 7) {
+                alert('Нельзя добавить: максимум 7 замеров.');
+                return;
+            }
+
+            const newIndex = currentCount;
+
+            // Заголовок
+            const newTh = document.createElement('th');
+            newTh.className = 'jump-measurement';
+            newTh.setAttribute('data-index', newIndex);
+            newTh.innerHTML = `${newIndex + 1} <button type="button" class="btn-remove-measurement" onclick="removeJumpMeasurement(${newIndex})" title="Удалить замер">✕</button>`;
+            headerRow.insertBefore(newTh, headerRow.querySelector('th:nth-last-child(4)'));
+
+            // С руками (с/р)
+            const runTd = document.createElement('td');
+            runTd.className = 'jump-measurement-cell';
+            runTd.setAttribute('data-index', newIndex);
+            runTd.innerHTML = `<input type="number" class="form-input jump-with-run" style="width: 90px;" value="" data-index="${newIndex}">`;
+            runRow.insertBefore(runTd, runRow.querySelector('td:nth-last-child(4)'));
+
+            // Без рук (б/р)
+            const norunTd = document.createElement('td');
+            norunTd.className = 'jump-measurement-cell';
+            norunTd.setAttribute('data-index', newIndex);
+            norunTd.innerHTML = `<input type="number" class="form-input jump-without-run" style="width: 90px;" value="" data-index="${newIndex}">`;
+            norunRow.insertBefore(norunTd, norunRow.querySelector('td:nth-last-child(4)'));
+
+            // Из статики
+            const staticTd = document.createElement('td');
+            staticTd.className = 'jump-measurement-cell';
+            staticTd.setAttribute('data-index', newIndex);
+            staticTd.innerHTML = `<input type="number" class="form-input jump-static" style="width: 90px;" value="" data-index="${newIndex}">`;
+            staticRow.insertBefore(staticTd, staticRow.querySelector('td:nth-last-child(4)'));
+
+            // Обработчики
+            runTd.querySelector('input').addEventListener('input', () => recalcJumpStats('.jump-with-run', '.run-min', '.run-max', '.run-avg'));
+            norunTd.querySelector('input').addEventListener('input', () => recalcJumpStats('.jump-without-run', '.norun-min', '.norun-max', '.norun-avg'));
+            staticTd.querySelector('input').addEventListener('input', () => recalcJumpStats('.jump-static', '.static-min', '.static-max', '.static-avg'));
+
+            updateJumpButtons();
+            updateJumpCount();
+
+            // Прокрутка
+            setTimeout(() => {
+                document.getElementById('jumps-container').scrollLeft = document.getElementById('jumps-container').scrollWidth;
+            }, 100);
+        }
+
+        // Удаление замера выпрыгиваний (Тест 3)
+        function removeJumpMeasurement(index) {
+            const headerRow = document.getElementById('jumps-header');
+            const runRow = document.getElementById('jumps-run-row');
+            const norunRow = document.getElementById('jumps-norun-row');
+            const staticRow = document.getElementById('jumps-static-row');
+
+            const currentCount = headerRow.querySelectorAll('.jump-measurement').length;
+            if (currentCount <= 3) {
+                alert('Нельзя удалить замер: должно остаться минимум 3 замера.');
+                return;
+            }
+
+            headerRow.querySelector(`th.jump-measurement[data-index="${index}"]`)?.remove();
+            runRow.querySelector(`td.jump-measurement-cell[data-index="${index}"]`)?.remove();
+            norunRow.querySelector(`td.jump-measurement-cell[data-index="${index}"]`)?.remove();
+            staticRow.querySelector(`td.jump-measurement-cell[data-index="${index}"]`)?.remove();
+
+            renumberJumpMeasurements();
+            updateJumpButtons();
+            updateJumpCount();
+            recalcAllJumpStats();
+        }
+
+        // Перенумерация замеров выпрыгиваний
+        function renumberJumpMeasurements() {
+            const headerRow = document.getElementById('jumps-header');
+            const runRow = document.getElementById('jumps-run-row');
+            const norunRow = document.getElementById('jumps-norun-row');
+            const staticRow = document.getElementById('jumps-static-row');
+
+            headerRow.querySelectorAll('.jump-measurement').forEach((th, i) => {
+                th.setAttribute('data-index', i);
+                th.childNodes[0].textContent = `${i + 1} `;
+                const btn = th.querySelector('.btn-remove-measurement');
+                if (btn) btn.setAttribute('onclick', `removeJumpMeasurement(${i})`);
+            });
+
+            runRow.querySelectorAll('.jump-measurement-cell').forEach((td, i) => {
+                td.setAttribute('data-index', i);
+                const input = td.querySelector('input');
+                if (input) input.setAttribute('data-index', i);
+            });
+
+            norunRow.querySelectorAll('.jump-measurement-cell').forEach((td, i) => {
+                td.setAttribute('data-index', i);
+                const input = td.querySelector('input');
+                if (input) input.setAttribute('data-index', i);
+            });
+
+            staticRow.querySelectorAll('.jump-measurement-cell').forEach((td, i) => {
+                td.setAttribute('data-index', i);
+                const input = td.querySelector('input');
+                if (input) input.setAttribute('data-index', i);
+            });
+        }
+
+        // Обновление кнопок удаления выпрыгиваний
+        function updateJumpButtons() {
+            const headerRow = document.getElementById('jumps-header');
+            const buttons = headerRow.querySelectorAll('.btn-remove-measurement');
+            const count = headerRow.querySelectorAll('.jump-measurement').length;
+            buttons.forEach(btn => { btn.disabled = count <= 3; });
+        }
+
+        // Обновление счётчика выпрыгиваний
+        function updateJumpCount() {
+            const count = document.getElementById('jumps-header').querySelectorAll('.jump-measurement').length;
+            const info = document.getElementById('jump-count-info');
+            if (info) info.textContent = `Замеров: ${count} (минимум 3, максимум 7)`;
+        }
+
+        // Пересчёт статистики одного типа выпрыгиваний
+        function recalcJumpStats(inputClass, minClass, maxClass, avgClass) {
+            const inputs = document.querySelectorAll(inputClass);
+            const values = Array.from(inputs).map(i => parseFloat(i.value) || 0).filter(v => v > 0);
+
+            if (values.length > 0) {
+                document.querySelector(minClass).textContent = Math.min(...values).toFixed(1);
+                document.querySelector(maxClass).textContent = Math.max(...values).toFixed(1);
+                document.querySelector(avgClass).textContent = (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1);
+            } else {
+                document.querySelector(minClass).textContent = '—';
+                document.querySelector(maxClass).textContent = '—';
+                document.querySelector(avgClass).textContent = '—';
+            }
+        }
+
+        // Пересчёт всей статистики выпрыгиваний
+        function recalcAllJumpStats() {
+            recalcJumpStats('.jump-with-run', '.run-min', '.run-max', '.run-avg');
+            recalcJumpStats('.jump-without-run', '.norun-min', '.norun-max', '.norun-avg');
+            recalcJumpStats('.jump-static', '.static-min', '.static-max', '.static-avg');
+            recalcJumpIndices();
+        }
+
+        // Расчёт индексов координации и упругости
+        function recalcJumpIndices() {
+            const runMaxEl = document.querySelector('.run-max');
+            const norunMaxEl = document.querySelector('.norun-max');
+            const staticMaxEl = document.querySelector('.static-max');
+
+            const runMax = parseFloat(runMaxEl?.textContent) || 0;
+            const norunMax = parseFloat(norunMaxEl?.textContent) || 0;
+            const staticMax = parseFloat(staticMaxEl?.textContent) || 0;
+
+            const coordEl = document.getElementById('coord-index-value');
+            const elastEl = document.getElementById('elasticity-index-value');
+
+            // Индекс координации: (A - B) / B * 100%
+            if (runMax > 0 && norunMax > 0) {
+                const coordIndex = ((runMax - norunMax) / norunMax * 100).toFixed(1);
+                coordEl.textContent = coordIndex + '%';
+            } else {
+                coordEl.textContent = '—';
+            }
+
+            // Индекс упругости: (B - C) / C * 100%
+            if (norunMax > 0 && staticMax > 0) {
+                const elastIndex = ((norunMax - staticMax) / staticMax * 100).toFixed(1);
+                elastEl.textContent = elastIndex + '%';
+            } else {
+                elastEl.textContent = '—';
+            }
+        }
+
+        // ==================== ТЕСТ 3: Дифференцировка движений ====================
+        function addDiffTargetField() {
+            const targetRow = document.getElementById('diff-mov-target-row');
+            const actualRow = document.getElementById('diff-mov-actual-row');
+            const headerRow = document.querySelector('.diff-movement-header');
+
+            // Проверяем максимум 7
+            const currentCount = headerRow.querySelectorAll('.diff-movement-cell').length;
+            if (currentCount >= 7) {
+                alert('Нельзя добавить: максимум 7 замеров.');
+                return;
+            }
+
+            const newIndex = currentCount;
+
+            // Заголовок — вставляем перед "Средняя ошибка"
+            const newTh = document.createElement('th');
+            newTh.className = 'diff-movement-cell';
+            newTh.setAttribute('data-index', newIndex);
+            newTh.innerHTML = `Замер ${newIndex + 1} <button type="button" class="btn-remove-measurement" onclick="removeDiffMovementMeasurement(${newIndex})" title="Удалить замер">✕</button>`;
+            const lastStatsTh = headerRow.querySelector('th:nth-last-child(2)');
+            headerRow.insertBefore(newTh, lastStatsTh);
+
+            // Цель — вставляем перед ячейкой с rowspan (ошибка)
+            const targetTd = document.createElement('td');
+            targetTd.className = 'diff-movement-cell';
+            targetTd.setAttribute('data-index', newIndex);
+            targetTd.innerHTML = `<input type="number" class="form-input diff-target" style="width: 90px;" value="0" data-index="${newIndex}">`;
+            const firstRowspan = targetRow.querySelector('td[rowspan]');
+            if (firstRowspan) {
+                targetRow.insertBefore(targetTd, firstRowspan);
+            } else {
+                targetRow.appendChild(targetTd);
+            }
+
+            // Факт — вставляем перед ячейкой с rowspan (ошибка)
+            const actualTd = document.createElement('td');
+            actualTd.className = 'diff-movement-cell';
+            actualTd.setAttribute('data-index', newIndex);
+            actualTd.innerHTML = `<input type="number" class="form-input diff-actual" style="width: 90px;" value="0" data-index="${newIndex}">`;
+            const actualRowspan = actualRow.querySelector('td[rowspan]');
+            if (actualRowspan) {
+                actualRow.insertBefore(actualTd, actualRowspan);
+            } else {
+                actualRow.appendChild(actualTd);
+            }
+
+            // Обработчики
+            targetTd.querySelector('input').addEventListener('input', calculateDiffError);
+            actualTd.querySelector('input').addEventListener('input', calculateDiffError);
+
+            // Пересчитываем ошибку
+            calculateDiffError();
+
+            // Обновляем кнопку и счётчик
+            updateDiffMovementAddButton();
+            updateDiffMovementCount();
+        }
+
+        // Обновление кнопки добавления дифференцировки (Тест 3)
+        function updateDiffMovementAddButton() {
+            // Кнопка всегда активна и текст не меняется
+        }
+
+        // Обновление счётчика дифференцировки (Тест 3)
+        function updateDiffMovementCount() {
+            const count = document.querySelectorAll('#diff-mov-target-row .diff-movement-cell').length;
+            const info = document.getElementById('diff-movement-count-info');
+            if (info) info.textContent = `Замеров: ${count} (минимум 3, максимум 7)`;
+        }
+
+        // Удаление замера дифференцировки (Тест 3)
+        function removeDiffMovementMeasurement(index) {
+            const targetRow = document.getElementById('diff-mov-target-row');
+            const actualRow = document.getElementById('diff-mov-actual-row');
+            const headerRow = document.querySelector('.diff-movement-header');
+
+            const currentCount = headerRow.querySelectorAll('.diff-movement-cell').length;
+            if (currentCount <= 3) {
+                alert('Нельзя удалить замер: должно остаться минимум 3 замера.');
+                return;
+            }
+
+            // Удаляем заголовок
+            headerRow.querySelector(`th.diff-movement-cell[data-index="${index}"]`)?.remove();
+            // Удаляем ячейки цели и факта
+            targetRow.querySelector(`td.diff-movement-cell[data-index="${index}"]`)?.remove();
+            actualRow.querySelector(`td.diff-movement-cell[data-index="${index}"]`)?.remove();
+
+            // Перенумеровываем
+            renumberDiffMovement();
+            // Обновляем кнопки и счётчик
+            updateDiffMovementButtons();
+            updateDiffMovementCount();
+            updateDiffMovementAddButton();
+            // Пересчитываем ошибку
+            calculateDiffError();
+        }
+
+        // Перенумерация замеров дифференцировки (Тест 3)
+        function renumberDiffMovement() {
+            const headerRow = document.querySelector('.diff-movement-header');
+            const targetRow = document.getElementById('diff-mov-target-row');
+            const actualRow = document.getElementById('diff-mov-actual-row');
+
+            headerRow.querySelectorAll('.diff-movement-cell').forEach((th, i) => {
+                th.setAttribute('data-index', i);
+                th.childNodes[0].textContent = `Замер ${i + 1} `;
+                const btn = th.querySelector('.btn-remove-measurement');
+                if (btn) btn.setAttribute('onclick', `removeDiffMovementMeasurement(${i})`);
+            });
+
+            targetRow.querySelectorAll('.diff-movement-cell').forEach((td, i) => {
+                td.setAttribute('data-index', i);
+                const input = td.querySelector('input');
+                if (input) input.setAttribute('data-index', i);
+            });
+
+            actualRow.querySelectorAll('.diff-movement-cell').forEach((td, i) => {
+                td.setAttribute('data-index', i);
+                const input = td.querySelector('input');
+                if (input) input.setAttribute('data-index', i);
+            });
+        }
+
+        // Обновление кнопок удаления дифференцировки (Тест 3)
+        function updateDiffMovementButtons() {
+            const headerRow = document.querySelector('.diff-movement-header');
+            const buttons = headerRow.querySelectorAll('.btn-remove-measurement');
+            const count = headerRow.querySelectorAll('.diff-movement-cell').length;
+            buttons.forEach(btn => { btn.disabled = count <= 3; });
+        }
+        
+        // Функция расчёта ошибки дифференцирования движений
+        function calculateDiffError() {
+            const targets = document.querySelectorAll('.diff-target');
+            const actuals = document.querySelectorAll('.diff-actual');
+            
+            let totalError = 0;
+            let count = 0;
+            
+            targets.forEach((target, index) => {
+                const actual = actuals[index];
+                if (actual && target.value && actual.value) {
+                    const targetVal = parseFloat(target.value);
+                    const actualVal = parseFloat(actual.value);
+                    if (targetVal !== 0) {
+                        const error = Math.abs(actualVal - targetVal) / targetVal * 100;
+                        totalError += error;
+                        count++;
+                    }
+                }
+            });
+            
+            const avgError = count > 0 ? (totalError / count).toFixed(1) : '0.0';
+            document.querySelector('.diff-error').textContent = avgError + '%';
+        }
+        
+        // Функция расчёта статистики для выпрыгиваний
+        function calculateJumpStats(inputs, minEl, maxEl, avgEl) {
+            const values = Array.from(inputs).map(input => parseFloat(input.value) || 0);
+            if (values.length === 0) return;
+            
+            const min = Math.min(...values);
+            const max = Math.max(...values);
+            const avg = values.reduce((a, b) => a + b, 0) / values.length;
+            
+            minEl.textContent = min;
+            maxEl.textContent = max;
+            avgEl.textContent = avg.toFixed(1);
+        }
+        
+        // Навешиваем обработчики событий на все поля ввода
+        document.addEventListener('DOMContentLoaded', function() {
+            // Обработчики для выпрыгиваний с руками (с/р)
+            const jumpRunInputs = document.querySelectorAll('.jump-with-run');
+            const jumpRunMin = document.querySelector('.run-min');
+            const jumpRunMax = document.querySelector('.run-max');
+            const jumpRunAvg = document.querySelector('.run-avg');
+            
+            jumpRunInputs.forEach(input => {
+                input.addEventListener('input', () => calculateJumpStats(jumpRunInputs, jumpRunMin, jumpRunMax, jumpRunAvg));
+            });
+            
+            // Обработчики для выпрыгиваний без рук (б/р)
+            const jumpNoRunInputs = document.querySelectorAll('.jump-without-run');
+            const jumpNoRunMin = document.querySelector('.norun-min');
+            const jumpNoRunMax = document.querySelector('.norun-max');
+            const jumpNoRunAvg = document.querySelector('.norun-avg');
+            
+            jumpNoRunInputs.forEach(input => {
+                input.addEventListener('input', () => calculateJumpStats(jumpNoRunInputs, jumpNoRunMin, jumpNoRunMax, jumpNoRunAvg));
+            });
+            
+            // Обработчики для выпрыгиваний из статики
+            const jumpStaticInputs = document.querySelectorAll('.jump-static');
+            const jumpStaticMin = document.querySelector('.static-min');
+            const jumpStaticMax = document.querySelector('.static-max');
+            const jumpStaticAvg = document.querySelector('.static-avg');
+            
+            jumpStaticInputs.forEach(input => {
+                input.addEventListener('input', () => calculateJumpStats(jumpStaticInputs, jumpStaticMin, jumpStaticMax, jumpStaticAvg));
+            });
+            
+            // Обработчики для дифференцирования движений
+            const diffInputs = document.querySelectorAll('.diff-target, .diff-actual');
+            diffInputs.forEach(input => {
+                input.addEventListener('input', calculateDiffError);
+            });
+
+            // Инициализация кнопок выпрыгиваний
+            updateJumpButtons();
+            updateJumpCount();
+            recalcJumpIndices();
+
+            // Инициализация кнопки добавления дифференцировки
+            updateDiffMovementAddButton();
+            updateDiffMovementCount();
+            updateDiffMovementButtons();
+
+            // Инициализация расчёта динамометрии
+            calculateDynamometryStats();
+
+            // Инициализация расчёта Теста 2 (дифференцировка)
+            calculateDiffLeftError();
+            calculateDiffRightError();
+            updateDiffLeftButtons();
+            updateDiffLeftCount();
+            updateDiffRightButtons();
+            updateDiffRightCount();
+        });
+
+        // Функция добавления замера в динамометрии
+        function addDynamometryMeasurement() {
+            const headerRow = document.getElementById('dynamometry-header');
+            const leftRow = document.getElementById('row-left');
+            const rightRow = document.getElementById('row-right');
+            const footerRow = document.getElementById('dynamometry-footer');
+
+            // Считаем текущее количество замеров по th с классом measurement-header
+            const currentMeasurements = headerRow.querySelectorAll('.measurement-header').length;
+            const newIndex = currentMeasurements; // 0-based индекс нового замера
+
+            // Создаём заголовок
+            const newTh = document.createElement('th');
+            newTh.className = 'measurement-header';
+            newTh.setAttribute('data-index', newIndex);
+            newTh.innerHTML = `Замер ${newIndex + 1} <button type="button" class="btn-remove-measurement" onclick="removeDynamometryMeasurement(${newIndex})" title="Удалить замер">✕</button>`;
+            // Вставляем перед "Мин" (это последний th перед td с Мин)
+            const statsCells = headerRow.querySelectorAll('th:not(.measurement-header):not([style*="sticky"])');
+            headerRow.insertBefore(newTh, statsCells[0]);
+
+            // Добавляем ячейку для левой руки
+            const leftTd = document.createElement('td');
+            leftTd.className = 'measurement-cell';
+            leftTd.setAttribute('data-index', newIndex);
+            leftTd.innerHTML = `<input type="number" class="form-input dynamometry-input left-hand" style="width: 90px;" value="" data-index="${newIndex}">`;
+            // Находим позицию первой stats-ячейки (Мин)
+            const leftStatsIndex = leftRow.querySelectorAll('td').length - 3; // Мин, Макс, Среднее, Статус = 4, но Мин начинается после замеров
+            // Вставляем перед "Мин"
+            const leftMeasurements = leftRow.querySelectorAll('.measurement-cell');
+            leftRow.insertBefore(leftTd, leftRow.children[leftMeasurements.length + 1]);
+
+            // Добавляем ячейку для правой руки
+            const rightTd = document.createElement('td');
+            rightTd.className = 'measurement-cell';
+            rightTd.setAttribute('data-index', newIndex);
+            rightTd.innerHTML = `<input type="number" class="form-input dynamometry-input right-hand" style="width: 90px;" value="" data-index="${newIndex}">`;
+            const rightMeasurements = rightRow.querySelectorAll('.measurement-cell');
+            rightRow.insertBefore(rightTd, rightRow.children[rightMeasurements.length + 1]);
+
+            // Навешиваем обработчики на новые поля
+            leftTd.querySelector('input').addEventListener('input', calculateDynamometryStats);
+            rightTd.querySelector('input').addEventListener('input', calculateDynamometryStats);
+
+            // Обновляем colspan в tfoot
+            updateFooterColspan();
+
+            // Обновляем кнопки удаления
+            updateRemoveButtons();
+
+            // Обновляем информацию о количестве
+            updateMeasurementCount();
+
+            // Прокручиваем таблицу вправо к новому замеру
+            const container = document.getElementById('dynamometry-table-container');
+            setTimeout(() => {
+                container.scrollLeft = container.scrollWidth;
+            }, 100);
+
+            // Пересчитываем статистику
+            calculateDynamometryStats();
+        }
+
+        // Функция удаления замера в динамометрии
+        function removeDynamometryMeasurement(index) {
+            const headerRow = document.getElementById('dynamometry-header');
+            const leftRow = document.getElementById('row-left');
+            const rightRow = document.getElementById('row-right');
+
+            // Считаем текущее количество замеров
+            const currentMeasurements = headerRow.querySelectorAll('.measurement-header').length;
+            if (currentMeasurements <= 3) {
+                alert('Нельзя удалить замер: должно остаться минимум 3 замера.');
+                return;
+            }
+
+            // Находим th замера
+            const thToRemove = headerRow.querySelector(`th.measurement-header[data-index="${index}"]`);
+            if (thToRemove) thToRemove.remove();
+
+            // Находим td замера в левой строке
+            const leftCell = leftRow.querySelector(`td.measurement-cell[data-index="${index}"]`);
+            if (leftCell) leftCell.remove();
+
+            // Находим td замера в правой строке
+            const rightCell = rightRow.querySelector(`td.measurement-cell[data-index="${index}"]`);
+            if (rightCell) rightCell.remove();
+
+            // Перенумеровываем замеры
+            renumberMeasurements();
+
+            // Обновляем colspan в tfoot
+            updateFooterColspan();
+
+            // Обновляем кнопки удаления
+            updateRemoveButtons();
+
+            // Обновляем информацию о количестве
+            updateMeasurementCount();
+
+            // Пересчитываем статистику
+            calculateDynamometryStats();
+        }
+
+        // Перенумерация замеров после удаления
+        function renumberMeasurements() {
+            const headerRow = document.getElementById('dynamometry-header');
+            const leftRow = document.getElementById('row-left');
+            const rightRow = document.getElementById('row-right');
+
+            const headers = headerRow.querySelectorAll('.measurement-header');
+            headers.forEach((th, i) => {
+                th.setAttribute('data-index', i);
+                th.childNodes[0].textContent = `Замер ${i + 1} `;
+                const btn = th.querySelector('.btn-remove-measurement');
+                if (btn) btn.setAttribute('onclick', `removeDynamometryMeasurement(${i})`);
+            });
+
+            const leftCells = leftRow.querySelectorAll('.measurement-cell');
+            leftCells.forEach((td, i) => {
+                td.setAttribute('data-index', i);
+                const input = td.querySelector('input');
+                if (input) input.setAttribute('data-index', i);
+            });
+
+            const rightCells = rightRow.querySelectorAll('.measurement-cell');
+            rightCells.forEach((td, i) => {
+                td.setAttribute('data-index', i);
+                const input = td.querySelector('input');
+                if (input) input.setAttribute('data-index', i);
+            });
+        }
+
+        // Обновление colspan в footer
+        function updateFooterColspan() {
+            const headerRow = document.getElementById('dynamometry-header');
+            const footerRow = document.getElementById('dynamometry-footer');
+            const labelCell = document.getElementById('overall-label');
+
+            const measurementCount = headerRow.querySelectorAll('.measurement-header').length;
+            // colspan = количество замеров (левая рука) + 1 (правая рука тоже занимает те же колонки замеров)
+            // На самом деле colspan должен быть равен 1 (колонка "Рука") + количество замеров
+            labelCell.setAttribute('colspan', measurementCount + 1);
+        }
+
+        // Обновление состояния кнопок удаления
+        function updateRemoveButtons() {
+            const headerRow = document.getElementById('dynamometry-header');
+            const buttons = headerRow.querySelectorAll('.btn-remove-measurement');
+            const currentMeasurements = headerRow.querySelectorAll('.measurement-header').length;
+
+            buttons.forEach(btn => {
+                btn.disabled = currentMeasurements <= 3;
+            });
+        }
+
+        // Обновление информации о количестве замеров
+        function updateMeasurementCount() {
+            const headerRow = document.getElementById('dynamometry-header');
+            const count = headerRow.querySelectorAll('.measurement-header').length;
+            const info = document.getElementById('measurement-count-info');
+            info.textContent = `Замеров: ${count} (минимум 3)`;
+        }
+
+        // Функция расчёта статистики динамометрии
+        function calculateDynamometryStats() {
+            const leftInputs = document.querySelectorAll('.left-hand');
+            const rightInputs = document.querySelectorAll('.right-hand');
+
+            const leftValues = Array.from(leftInputs).map(i => parseFloat(i.value) || 0).filter(v => v > 0);
+            const rightValues = Array.from(rightInputs).map(i => parseFloat(i.value) || 0).filter(v => v > 0);
+
+            // Левая рука
+            if (leftValues.length > 0) {
+                document.querySelector('.left-min').textContent = Math.min(...leftValues).toFixed(1);
+                document.querySelector('.left-max').textContent = Math.max(...leftValues).toFixed(1);
+                document.querySelector('.left-avg').textContent = (leftValues.reduce((a, b) => a + b, 0) / leftValues.length).toFixed(1);
+            } else {
+                document.querySelector('.left-min').textContent = '—';
+                document.querySelector('.left-max').textContent = '—';
+                document.querySelector('.left-avg').textContent = '—';
+            }
+
+            // Правая рука
+            if (rightValues.length > 0) {
+                document.querySelector('.right-min').textContent = Math.min(...rightValues).toFixed(1);
+                document.querySelector('.right-max').textContent = Math.max(...rightValues).toFixed(1);
+                document.querySelector('.right-avg').textContent = (rightValues.reduce((a, b) => a + b, 0) / rightValues.length).toFixed(1);
+            } else {
+                document.querySelector('.right-min').textContent = '—';
+                document.querySelector('.right-max').textContent = '—';
+                document.querySelector('.right-avg').textContent = '—';
+            }
+
+            // Общие показатели
+            const allValues = [...leftValues, ...rightValues];
+            if (allValues.length > 0) {
+                document.querySelector('.overall-min').textContent = Math.min(...allValues).toFixed(1);
+                document.querySelector('.overall-max').textContent = Math.max(...allValues).toFixed(1);
+                document.querySelector('.overall-avg').textContent = (allValues.reduce((a, b) => a + b, 0) / allValues.length).toFixed(1);
+            } else {
+                document.querySelector('.overall-min').textContent = '—';
+                document.querySelector('.overall-max').textContent = '—';
+                document.querySelector('.overall-avg').textContent = '—';
+            }
+        }
+    </script>
+</body>
+</html>

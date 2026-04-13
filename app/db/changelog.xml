@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <include file="migrations/001_create_athletes_table.sql" relativeToChangelogFile="true"/>
+    <include file="migrations/002_create_test_sessions_table.sql" relativeToChangelogFile="true"/>
+    <include file="migrations/003_create_dynamometry_table.sql" relativeToChangelogFile="true"/>
+    <include file="migrations/004_create_differentiation_table.sql" relativeToChangelogFile="true"/>
+    <include file="migrations/005_create_speed_strength_table.sql" relativeToChangelogFile="true"/>
+    <include file="migrations/006_create_heart_rate_table.sql" relativeToChangelogFile="true"/>
+    <include file="migrations/007_add_coordination_elasticity_indices.sql" relativeToChangelogFile="true"/>
+    <include file="migrations/008_remove_coordination_elasticity_columns.sql" relativeToChangelogFile="true"/>
+
+</databaseChangeLog>

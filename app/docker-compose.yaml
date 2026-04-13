@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: athletes_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  liquibase:
+    image: liquibase/liquibase:4.24
+    container_name: liquibase
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./db:/liquibase/changelog
+    command: >
+      --changelog-file=changelog.xml
+      --url=jdbc:postgresql://postgres:5432/athletes_db
+      --username=postgres
+      --password=postgres
+      update
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: athletes_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - athletes_pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build: .
+    container_name: api
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/athletes_db
+    depends_on:
+      liquibase:
+        condition: service_completed_successfully
+
+  frontend:
+    build: ./frontend
+    container_name: athletes_frontend
+    ports:
+      - "85:80"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  athletes_pgadmin_data:

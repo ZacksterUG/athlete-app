@@ -1,0 +1,82 @@
+// athletes — Спортсмены
+Table athletes {
+  id integer [pk, increment]
+  fio varchar(255) [not null]
+  birth_date date [not null]
+  gender varchar(1) [check: "gender IN ('M', 'F')"]
+  group varchar(100) [not null]
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
+}
+
+// test_sessions — Тестирования (сессии)
+Table test_sessions {
+  id integer [pk, increment]
+  athlete_id integer [fk: > athletes.id]
+  test_date date [not null]
+  comment text
+  created_at datetime [default: `CURRENT_TIMESTAMP`]
+}
+
+// dynamometry — Максимальная сила (Динамометрия)
+Table dynamometry {
+  id integer [pk, increment]
+  test_session_id integer [fk: > test_sessions.id, unique]
+  measurements json [not null, note: 'Замеры: {"left": [...], "right": [...]} (динамическое кол-во)']
+  max_value float [check: `max_value >= 0`, note: 'Расчётное']
+  avg_value float [check: `avg_value >= 0`, note: 'Расчётное']
+  min_value float [check: `min_value >= 0`, note: 'Расчётное']
+  left_status varchar(20) [note: 'Статус левой руки (вводится пользователем): good/warning/danger']
+  right_status varchar(20) [note: 'Статус правой руки (вводится пользователем): good/warning/danger']
+  overall_status varchar(20) [note: 'Общий статус (вводится пользователем): good/warning/danger']
+}
+
+// differentiation — Способность дифференцировать движения
+Table differentiation {
+  id integer [pk, increment]
+  test_session_id integer [fk: > test_sessions.id, unique]
+  left_target_values json [not null, note: 'Целевые значения левой руки (динамическое кол-во)']
+  left_actual_values json [not null, note: 'Фактические значения левой руки']
+  left_error float [check: `left_error >= 0`, note: 'Средняя ошибка левой (расчётное)']
+  right_target_values json [not null, note: 'Целевые значения правой руки (динамическое кол-во)']
+  right_actual_values json [not null, note: 'Фактические значения правой руки']
+  right_error float [check: `right_error >= 0`, note: 'Средняя ошибка правой (расчётное)']
+  left_status varchar(20) [note: 'Статус левой руки (вводится пользователем): good/warning/danger']
+  right_status varchar(20) [note: 'Статус правой руки (вводится пользователем): good/warning/danger']
+}
+
+// speed_strength — Скоростно-силовые качества (Выпрыгивания)
+Table speed_strength {
+  id integer [pk, increment]
+  test_session_id integer [fk: > test_sessions.id, unique]
+  jump_with_run json [not null, note: 'Выпрыгивание с руками (с/р)']
+  jump_without_run json [not null, note: 'Выпрыгивание без рук (б/р)']
+  jump_static json [not null]
+  diff_target_values json [not null, note: 'Целевые значения (макс. 7 замеров)']
+  diff_actual_values json [not null, note: 'Фактические значения (макс. 7 замеров)']
+  diff_error float [check: `diff_error >= 0`, note: 'Средняя ошибка (расчётное)']
+  run_status varchar(20) [note: 'Статус «С руками» (вводится пользователем): good/warning/danger']
+  norun_status varchar(20) [note: 'Статус «Без рук» (вводится пользователем): good/warning/danger']
+  static_status varchar(20) [note: 'Статус «Из статики» (вводится пользователем): good/warning/danger']
+  diff_movement_status varchar(20) [note: 'Статус дифференцировки (вводится пользователем): good/warning/danger']
+}
+
+// heart_rate — Пульс (данные из PDF)
+Table heart_rate {
+  id integer [pk, increment]
+  athlete_id integer [fk: > athletes.id]
+  test_date date [not null]
+  athlete_name varchar(255) [not null]
+  pdf_file bytea
+  pdf_filename varchar(255)
+  measurements json [not null]
+  avg_hr float [check: `avg_hr >= 0`]
+  pano_threshold float [check: `pano_threshold >= 0`]
+  anp_threshold float [check: `anp_threshold >= 0`]
+}
+
+// Связи
+Ref: test_sessions.athlete_id > athletes.id [delete: cascade]
+Ref: dynamometry.test_session_id -- test_sessions.id [delete: cascade]
+Ref: differentiation.test_session_id -- test_sessions.id [delete: cascade]
+Ref: speed_strength.test_session_id -- test_sessions.id [delete: cascade]
+Ref: heart_rate.athlete_id > athletes.id [delete: cascade]
