@@ -73,9 +73,9 @@ export default function DynamometryTable({ defaultData = {} }) {
       {...register(field)}
       className="px-3 py-2.5 border-2 border-border rounded-xl text-sm appearance-none cursor-pointer w-[140px] bg-white focus:border-primary font-medium"
     >
-      <option value="good">✓ Норма</option>
-      <option value="warning">⚠ Средне</option>
-      <option value="danger">✗ Внимание</option>
+      <option value="good">✓ Высокий</option>
+      <option value="warning">⚠ Средний</option>
+      <option value="danger">✗ Низкий</option>
     </select>
   )
 

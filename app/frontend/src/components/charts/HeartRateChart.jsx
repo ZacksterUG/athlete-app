@@ -1,7 +1,6 @@
 import {
   ComposedChart,
   Line,
-  Scatter,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -9,7 +8,6 @@ import {
   ReferenceLine,
   Label,
   ResponsiveContainer,
-  Customized,
 } from 'recharts'
 import { useMemo } from 'react'
 
@@ -83,41 +81,56 @@ export default function HeartRateChart({
   stabilizationTime,
   comparisonData = [],
 }) {
-  const formatTooltip = (value) => [`${value} уд/мин`, 'ЧСС']
-
   const { normalized, baseSec, baseH } = useMemo(() => normalizeData(data), [data])
 
-  const maxSecRel = maxTime ? timeToSeconds(maxTime) - baseSec : 0
-  const stabSecRel = stabilizationTime ? timeToSeconds(stabilizationTime) - baseSec : 0
+  // Позиции точек в нормализованных данных (с учётом размазывания внутри минуты)
+  const [maxLineSec, stabLineSec] = useMemo(() => {
+    let maxPos = maxTime ? timeToSeconds(maxTime) - baseSec : null
+    let stabPos = stabilizationTime ? timeToSeconds(stabilizationTime) - baseSec : null
+
+    if (maxTime && maxHr && normalized.length) {
+      let bestIdx = -1, bestHr = -1
+      normalized.forEach((d, i) => {
+        if (d.time === maxTime && d.hr >= bestHr) { bestHr = d.hr; bestIdx = i }
+      })
+      if (bestIdx >= 0) maxPos = normalized[bestIdx]._sec
+    }
+    if (stabilizationTime && normalized.length) {
+      let idx = -1
+      normalized.forEach((d, i) => {
+        if (d.time === stabilizationTime && idx === -1) idx = i
+      })
+      if (idx >= 0) stabPos = normalized[idx]._sec
+    }
+    return [maxPos, stabPos]
+  }, [normalized, maxTime, maxHr, stabilizationTime, baseSec])
 
   const intersection = useMemo(() => {
-    return computeIntersection(maxSecRel, maxHr, stabSecRel, stabilizationHr)
-  }, [maxSecRel, maxHr, stabSecRel, stabilizationHr])
+    return computeIntersection(maxLineSec, maxHr, stabLineSec, stabilizationHr)
+  }, [maxLineSec, maxHr, stabLineSec, stabilizationHr])
 
-  // Прямая 1: от (0, 0) до (stabSecRel, stabHr)
   const line1Data = useMemo(() => {
-    if (!stabSecRel || !stabilizationHr) return []
+    if (stabLineSec == null || !stabilizationHr) return []
     return [
-      { _sec: 0, hr: 0, time: secondsToTime(0, baseH) },
-      { _sec: stabSecRel, hr: stabilizationHr, time: stabilizationTime },
+      { _sec: 0, _r1: 0 },
+      { _sec: stabLineSec, _r1: stabilizationHr },
     ]
-  }, [stabSecRel, stabilizationHr, baseH, stabilizationTime])
+  }, [stabLineSec, stabilizationHr])
 
-  // Прямая 2: от (0, maxHr) до (maxSecRel, 0)
   const line2Data = useMemo(() => {
-    if (!maxSecRel || !maxHr) return []
+    if (maxLineSec == null || !maxHr) return []
     return [
-      { _sec: 0, hr: maxHr, time: secondsToTime(0, baseH) },
-      { _sec: maxSecRel, hr: 0, time: maxTime },
+      { _sec: 0, _r2: maxHr },
+      { _sec: maxLineSec, _r2: 0 },
     ]
-  }, [maxSecRel, maxHr, baseH, maxTime])
+  }, [maxLineSec, maxHr])
 
   // Особые точки — теперь ищем по ближайшему _sec
   const specialIndices = useMemo(() => {
     const indices = { max: -1, stab: -1, pano: -1 }
     if (maxTime && maxHr) {
       let bestIdx = -1, bestHr = -1
-      normalized.forEach((d, i) => { if (d.time === maxTime && d.hr > bestHr) { bestHr = d.hr; bestIdx = i } })
+      normalized.forEach((d, i) => { if (d.time === maxTime && d.hr >= bestHr) { bestHr = d.hr; bestIdx = i } })
       indices.max = bestIdx
     }
     if (stabilizationTime) {
@@ -183,6 +196,8 @@ export default function HeartRateChart({
   // intersection.panoHr — математическое пересечение прямых (не всегда совпадает с данными)
   const panoHrValue = panoThreshold || intersection?.panoHr
 
+  const panoLineSecFromData = specialIndices.pano >= 0 ? normalized[specialIndices.pano]._sec : null
+
   return (
     <ResponsiveContainer width="100%" height={450}>
       <ComposedChart data={mergedData} margin={{ top: 20, right: 80, left: 20, bottom: 20 }}>
@@ -203,24 +218,24 @@ export default function HeartRateChart({
           label={{ value: 'ЧСС (уд/мин)', angle: -90, position: 'insideLeft', fill: '#64748b', fontSize: 13 }}
         />
         <Tooltip
-          formatter={formatTooltip}
+          formatter={(value) => [`${value} уд/мин`, 'ЧСС']}
           labelFormatter={(secRel) => secondsToTime(secRel, baseH)}
         />
 
-        {/* Прямая 1: от (0, 0) до (stabSecRel, stabHr) */}
+        {/* Прямая 1: от (0, 0) до точки стабилизации */}
         {line1Data.length === 2 && (
-          <Line type="monotone" data={line1Data} dataKey="hr" stroke="#8b5cf6" strokeWidth={2.5} strokeDasharray="6 4" dot={false} isAnimationActive={false} />
+          <Line type="monotone" data={line1Data} dataKey="_r1" stroke="#8b5cf6" strokeWidth={2.5} strokeDasharray="6 4" dot={false} isAnimationActive={false} />
         )}
 
-        {/* Прямая 2: от (0, maxHr) до (maxSecRel, 0) */}
+        {/* Прямая 2: от (0, maxHr) до оси X под точкой максимума */}
         {line2Data.length === 2 && (
-          <Line type="monotone" data={line2Data} dataKey="hr" stroke="#ef4444" strokeWidth={2.5} strokeDasharray="6 4" dot={false} isAnimationActive={false} />
+          <Line type="monotone" data={line2Data} dataKey="_r2" stroke="#ef4444" strokeWidth={2.5} strokeDasharray="6 4" dot={false} isAnimationActive={false} />
         )}
 
         {/* Вертикальная линия ПАНО */}
-        {panoLineSec != null && (
+        {panoLineSecFromData != null && (
           <ReferenceLine
-            x={panoLineSec}
+            x={panoLineSecFromData}
             stroke="#f59e0b"
             strokeWidth={2}
             strokeDasharray="8 4"
@@ -232,6 +247,26 @@ export default function HeartRateChart({
                 fontSize={13}
                 fontWeight="700"
                 style={{ backgroundColor: 'white', padding: '4px 10px', borderRadius: '6px', border: '2px solid #f59e0b' }}
+              />
+            }
+          />
+        )}
+
+        {/* Вертикальная линия максимума */}
+        {maxLineSec != null && (
+          <ReferenceLine
+            x={maxLineSec}
+            stroke="#ef4444"
+            strokeWidth={2}
+            strokeDasharray="8 4"
+            label={
+              <Label
+                value={`Макс: ${maxHr} уд/мин`}
+                position="top"
+                fill="#ef4444"
+                fontSize={13}
+                fontWeight="700"
+                style={{ backgroundColor: 'white', padding: '4px 10px', borderRadius: '6px', border: '2px solid #ef4444' }}
               />
             }
           />

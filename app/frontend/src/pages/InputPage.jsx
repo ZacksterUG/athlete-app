@@ -16,9 +16,9 @@ import AthleteSelector from '../components/AthleteSelector'
 
 /* ─── Helpers ─── */
 const statusConfig = {
-  good: { label: '✓ Норма', color: 'success' },
-  warning: { label: '⚠ Средне', color: 'warning' },
-  danger: { label: '✗ Внимание', color: 'error' },
+  good: { label: '✓ Высокий', color: 'success' },
+  warning: { label: '⚠ Средний', color: 'warning' },
+  danger: { label: '✗ Низкий', color: 'error' },
 }
 
 const emptyDyn = () => ({ left: ['', '', ''], right: ['', '', ''], left_status: 'good', right_status: 'good', overall_status: 'good' })
@@ -60,9 +60,9 @@ function StatusSelect({ value = 'good', onChange }) {
   return (
     <FormControl size="small" sx={{ minWidth: 140 }}>
       <Select value={value} onChange={(e) => onChange?.(e.target.value)} displayEmpty sx={{ borderRadius: 2 }}>
-        <MenuItem value="good">✓ Норма</MenuItem>
-        <MenuItem value="warning">⚠ Средне</MenuItem>
-        <MenuItem value="danger">✗ Внимание</MenuItem>
+        <MenuItem value="good">✓ Высокий</MenuItem>
+        <MenuItem value="warning">⚠ Средний</MenuItem>
+        <MenuItem value="danger">✗ Низкий</MenuItem>
       </Select>
     </FormControl>
   )

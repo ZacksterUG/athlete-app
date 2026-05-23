@@ -16,7 +16,7 @@ export function findStabilizationPoint(hrData, windowSec = 30, threshold = 2.5) 
   let maxIdx = 0
   let maxHr = 0
   hrData.forEach((d, i) => {
-    if (d.hr > maxHr) { maxHr = d.hr; maxIdx = i }
+    if (d.hr >= maxHr) { maxHr = d.hr; maxIdx = i }
   })
 
   const recovery = hrData.slice(maxIdx + 1)
@@ -76,7 +76,7 @@ export function calculatePano(hrData) {
   // Максимум
   let maxIdx = 0
   let maxHr = 0
-  normalized.forEach((d, i) => { if (d.hr > maxHr) { maxHr = d.hr; maxIdx = i } })
+  normalized.forEach((d, i) => { if (d.hr >= maxHr) { maxHr = d.hr; maxIdx = i } })
   const maxSecRel = normalized[maxIdx]._sec
 
   // Стабилизация
