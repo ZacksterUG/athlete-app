@@ -8,7 +8,7 @@ import {
   Box,
   Avatar,
 } from '@mui/material'
-import { Activity, SquarePen, BarChart3 } from 'lucide-react'
+import { Activity, SquarePen, BarChart3, FileText } from 'lucide-react'
 
 export default function Header() {
   const location = useLocation()
@@ -76,6 +76,20 @@ export default function Header() {
               }}
             >
               Графики
+            </Button>
+            <Button
+              component={RouterLink}
+              to="/report"
+              variant={location.pathname === '/report' ? 'contained' : 'text'}
+              startIcon={<FileText size={18} />}
+              sx={{
+                color: location.pathname === '/report' ? '#fff' : 'text.secondary',
+                '&:hover': {
+                  bgcolor: location.pathname === '/report' ? 'primary.dark' : 'action.hover',
+                },
+              }}
+            >
+              Отчёт
             </Button>
           </Box>
         </Toolbar>

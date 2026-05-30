@@ -41,4 +41,8 @@ export const getHeartRate = (id) =>
 export const createHeartRate = (data) =>
   api.post('/heart-rate', data).then((r) => r.data)
 
+// Report
+export const generateReport = (users) =>
+  api.post('/report/generate', { users }, { responseType: 'blob' }).then((r) => r.data)
+
 export default api

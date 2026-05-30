@@ -3,6 +3,7 @@ import { Box } from '@mui/material'
 import Header from './components/layout/Header'
 import InputPage from './pages/InputPage'
 import ChartsPage from './pages/ChartsPage'
+import ReportPage from './pages/ReportPage'
 
 export default function App() {
   return (
@@ -11,6 +12,7 @@ export default function App() {
       <Routes>
         <Route path="/input" element={<InputPage />} />
         <Route path="/charts" element={<ChartsPage />} />
+        <Route path="/report" element={<ReportPage />} />
         <Route path="*" element={<Navigate to="/input" replace />} />
       </Routes>
     </Box>
