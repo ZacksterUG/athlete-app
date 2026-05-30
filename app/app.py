@@ -1,8 +1,9 @@
-import os
-from flask import Flask, request, jsonify
+import os, statistics
+from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 from models import db, Athlete, TestSession, Dynamometry, Differentiation, SpeedStrength, HeartRate
 from datetime import datetime, date
+from report_generator import generate_report
 
 app = Flask(__name__)
 CORS(app)  # Для разработки; в проде nginx проксирует без CORS
@@ -401,6 +402,111 @@ def calc_error(actual, target):
         if target[i] != 0:
             total += abs(actual[i] - target[i]) / target[i] * 100
     return total / n
+
+
+@app.route('/api/report/generate', methods=['POST'])
+def generate_report_endpoint():
+    data = request.json
+    users = data.get("users", [])
+    if not users:
+        return jsonify({"error": "users array is required"}), 400
+
+    athletes_data = []
+    for u in users:
+        athlete = Athlete.query.get(u["id"])
+        session = TestSession.query.get(u["test_id"])
+        if not athlete or not session:
+            continue
+
+        row = {"fio": athlete.fio}
+        today = date.today()
+        row["age"] = today.year - athlete.birth_date.year - (
+            (today.month, today.day) < (athlete.birth_date.month, athlete.birth_date.day)
+        )
+
+        hr_id = u.get("heart_rate_test_id")
+        if hr_id:
+            hr = HeartRate.query.get(hr_id)
+            if hr and hr.pano_threshold is not None:
+                row["pano"] = hr.pano_threshold
+
+        if session.speed_strength:
+            ss = session.speed_strength
+
+            if ss.jump_static:
+                row["leg_strength"] = round(sum(ss.jump_static) / len(ss.jump_static), 1)
+
+            all_jumps = (ss.jump_with_run or []) + (ss.jump_without_run or [])
+            if all_jumps:
+                row["coord_legs"] = round(sum(all_jumps) / len(all_jumps), 1)
+
+            jwr = max(ss.jump_with_run) if ss.jump_with_run else None
+            jwor = max(ss.jump_without_run) if ss.jump_without_run else None
+            jst = max(ss.jump_static) if ss.jump_static else None
+            if jwr is not None and jwor is not None and jwor != 0:
+                row["coord_index"] = round((jwr - jwor) / jwor * 100, 1)
+            if jwor is not None and jst is not None and jst != 0:
+                row["elasticity"] = round((jwor - jst) / jst * 100, 1)
+
+        if session.differentiation:
+            d = session.differentiation
+            if d.left_error is not None:
+                row["diff_left"] = round(d.left_error, 1)
+            if d.right_error is not None:
+                row["diff_right"] = round(d.right_error, 1)
+        if session.speed_strength:
+            ss = session.speed_strength
+            if ss.diff_error is not None:
+                row["diff_legs"] = round(ss.diff_error, 1)
+            elif ss.diff_target_values and ss.diff_actual_values:
+                err = calc_error(ss.diff_actual_values, ss.diff_target_values)
+                if err is not None:
+                    row["diff_legs"] = round(err, 1)
+
+        STATUS_MAP = {"good": 2, "warning": 1, "danger": 0}
+        STATUS_LABELS = {2: "Высокий", 1: "Средний", 0: "Низкий"}
+        scores = []
+        if session.dynamometry:
+            for s in (session.dynamometry.left_status, session.dynamometry.right_status, session.dynamometry.overall_status):
+                if s in STATUS_MAP:
+                    scores.append(STATUS_MAP[s])
+        if session.differentiation:
+            for s in (session.differentiation.left_status, session.differentiation.right_status):
+                if s in STATUS_MAP:
+                    scores.append(STATUS_MAP[s])
+        if session.speed_strength:
+            ss = session.speed_strength
+            for s in (ss.run_status, ss.norun_status, ss.static_status, ss.diff_movement_status):
+                if s in STATUS_MAP:
+                    scores.append(STATUS_MAP[s])
+        if scores:
+            avg = round(sum(scores) / len(scores))
+            row["conclusion"] = STATUS_LABELS.get(avg, str(avg))
+
+        athletes_data.append(row)
+
+    if not athletes_data:
+        return jsonify({"error": "Could not build any athlete records"}), 400
+
+    stats_values = {}
+    for field in ("diff_left", "diff_right", "diff_legs"):
+        vals = [r[field] for r in athletes_data if field in r and r[field] is not None]
+        if len(vals) >= 2:
+            mean = statistics.mean(vals)
+            stdev = statistics.stdev(vals)
+            stats_values[f"{field}_mean"] = round(mean, 1)
+            stats_values[f"{field}_std_err"] = round(stdev / (len(vals) ** 0.5), 1)
+            stats_values[f"{field}_sigma"] = round(stdev, 1)
+
+    template = os.path.join(os.path.dirname(__file__), "report_template_v2.xlsx")
+    buf = generate_report(athletes_data, stats_values, template)
+
+    return send_file(
+        buf,
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        as_attachment=True,
+        download_name=f'report_{datetime.now().strftime("%Y%m%d_%H%M%S")}.xlsx',
+    )
 
 
 if __name__ == '__main__':
